@@ -4,20 +4,21 @@
 
 ## Chạy bằng SH trên Linux / macOS
 
-Yêu cầu **Python 3.10 trở lên**, **Tkinter** và môi trường desktop có màn hình.
-
-Trên Ubuntu/Debian, cài các thành phần cần thiết:
-
-```sh
-sudo apt update
-sudo apt install python3 python3-tk
-```
-
 Mở terminal trong thư mục dự án rồi chạy:
 
 ```sh
 sh run.sh
 ```
+
+Script tự kiểm tra **Python 3.10 trở lên** và **Tkinter**. Nếu thiếu, script tự cài bằng trình quản lý gói hệ thống rồi mở ứng dụng:
+
+- Ubuntu/Debian: `apt-get` với gói `python3`, `python3-tk`.
+- Fedora và các bản dùng `dnf`: gói `python3`, `python3-tkinter`.
+- Arch và các bản dùng `pacman`: gói `python`, `tk`.
+
+Chỉ cài thành phần còn thiếu; lần chạy sau sẽ bỏ qua cài đặt khi đã đủ. Cần mạng khi tải gói. Script gọi `sudo` nếu cần quyền quản trị và có thể yêu cầu bạn nhập mật khẩu trong terminal; không chạy toàn bộ ứng dụng bằng `sudo`. Nếu cài đặt lỗi, script dừng và báo nguyên nhân để bạn xử lý rồi chạy lại.
+
+Ứng dụng cần môi trường desktop có màn hình. Cơ chế tự cài chỉ chuẩn bị Python/Tkinter; Textractor, Ollama/model hoặc API dịch vẫn được thiết lập riêng theo hướng dẫn bên dưới.
 
 Hoặc chạy trực tiếp:
 
@@ -38,7 +39,9 @@ Mặc định script dùng `python3`. Nếu muốn chọn bản Python khác (k�
 PYTHON_BIN=/usr/bin/python3 sh run.sh
 ```
 
-Trên macOS, dùng bản Python có Tcl/Tk; có thể kiểm tra bằng `python3 -m tkinter` trước khi chạy `sh run.sh`. Không cần `pip install` để chạy ứng dụng.
+Gói Tkinter của hệ thống có thể không dùng được với Python tự biên dịch hoặc môi trường ảo từ một bản Python khác. Script kiểm tra lại sau khi cài và báo lỗi nếu vẫn thiếu; không tự thay thế bản Python bạn đã chỉ định. Nếu `PYTHON_BIN` không tồn tại hoặc cũ hơn 3.10, bỏ biến này để dùng cơ chế tự cài Python hệ thống.
+
+Trên macOS, cơ chế tự cài chưa được hỗ trợ. Dùng bản Python 3.10+ có Tcl/Tk; có thể kiểm tra bằng `python3 -m tkinter` trước khi chạy `sh run.sh`. Không cần `pip install` để chạy ứng dụng.
 
 Sau khi mở giao diện:
 
@@ -51,8 +54,9 @@ Trên Linux/macOS, ứng dụng hỗ trợ nhập tay và nhận clipboard. **N�
 
 ### Lỗi thường gặp khi chạy SH
 
-- **Không tìm thấy python3**: cài Python 3.10 trở lên hoặc chọn đúng `PYTHON_BIN`.
-- **Python chưa có Tkinter**: trên Ubuntu/Debian chạy `sudo apt install python3-tk`. Nếu dùng Python tự cài hoặc môi trường ảo, chọn bản Python có Tkinter tương ứng.
+- **Cài thư viện thất bại**: kiểm tra mạng, quyền `sudo` và lỗi của trình quản lý gói trong terminal, rồi chạy lại `sh run.sh`.
+- **Python vẫn quá cũ sau khi cài**: kho gói của hệ điều hành phải có Python 3.10 trở lên; chọn bản mới hơn bằng `PYTHON_BIN` nếu cần.
+- **Python vẫn thiếu Tkinter sau khi cài**: nếu dùng Python tự cài hoặc môi trường ảo, chọn bản Python hệ thống có Tkinter tương ứng, ví dụ `PYTHON_BIN=/usr/bin/python3 sh run.sh` trên Ubuntu/Debian.
 - **Không mở được màn hình / lỗi DISPLAY**: chạy terminal trong phiên desktop. Ứng dụng GUI không mở trực tiếp trong SSH không có chuyển tiếp màn hình hoặc máy chủ không có desktop.
 - **Không kết nối được API**: kiểm tra dịch vụ đang chạy, model đã tải, URL và key trong tab **Cấu hình**. Xem phần **Dịch vụ dịch** bên dưới.
 
@@ -132,5 +136,7 @@ python3 -m compileall -q main.py vntranslator tests
 ```
 
 Các kiểm thử tự động dùng API giả lập, kiểm tra định dạng yêu cầu của ba dịch vụ, lỗi mạng, bộ đệm clipboard, hàng đợi câu mới, kết quả cũ và cấu hình không lưu key. Chúng không thay thế việc thử hook trên game Windows thật hoặc đánh giá chất lượng model dịch.
+
+`tests/test_launcher.py` kiểm tra cơ chế tự cài bằng trình quản lý gói và `sudo` giả lập: đã đủ thư viện, thiếu Python/Tkinter, lỗi cài đặt, thiếu quyền và kiểm tra lại sau khi cài. Các kiểm thử này không cài gói hay thay đổi hệ thống thật.
 
 `tests/test_gui.py` kiểm tra thêm nhập tay, nhận clipboard, đổi ngôn ngữ, cửa sổ nổi và xuất lịch sử khi có Tkinter cùng màn hình desktop; tự bỏ qua nếu thiếu Tkinter/màn hình. Đã chạy thành công 14 kiểm thử, gồm kiểm thử giao diện trên màn hình ảo Linux. Chưa kiểm thử hook với game Windows thật hoặc build EXE trên Windows.
